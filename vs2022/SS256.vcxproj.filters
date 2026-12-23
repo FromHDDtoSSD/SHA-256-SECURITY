@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Win32">
+      <UniqueIdentifier>{7583D589-C1AB-583D-815D-1E8CC38696A8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core">
+      <UniqueIdentifier>{3E0083FF-103E-5F27-9880-459E6F7037DA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resources">
+      <UniqueIdentifier>{E0DF268E-4F28-514B-BCF5-D2502E8FD314}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Documentation">
+      <UniqueIdentifier>{F2D2E297-D64B-50C6-B65C-418B516D2BB4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\src\win32\main.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\win32\paint.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\win32\input.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\crypto\sha256.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\sample.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\win32\app.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\win32\input.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="GdiPlusCompat.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\crypto\sha256.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\digest.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\hash_input.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\sample.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\res\app.rc">
+      <Filter>Resources</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\res\ss256.ico">
+      <Filter>Resources</Filter>
+    </Image>
+    <Image Include="..\res\favicon-iuec.png">
+      <Filter>Resources</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\res\app.manifest">
+      <Filter>Resources</Filter>
+    </None>
+    <None Include="..\README.md">
+      <Filter>Documentation</Filter>
+    </None>
+    <None Include="..\README.en.md">
+      <Filter>Documentation</Filter>
+    </None>
+    <None Include="..\LICENSE">
+      <Filter>Documentation</Filter>
+    </None>
+    <None Include="..\COPYING">
+      <Filter>Documentation</Filter>
+    </None>
+    <None Include="..\THIRD_PARTY.md">
+      <Filter>Documentation</Filter>
+    </None>
+  </ItemGroup>
+</Project>

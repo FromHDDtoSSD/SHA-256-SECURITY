@@ -1,0 +1,61 @@
+cmake_minimum_required(VERSION 3.20)
+project(SS256 VERSION 0.5.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+if(MSVC)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/utf-8;/W4;/permissive->")
+else()
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic>")
+endif()
+if(MINGW)
+    add_link_options(-static -static-libgcc -static-libstdc++ -Wl,--no-insert-timestamp)
+endif()
+
+add_library(ss256_core STATIC src/crypto/sha256.cpp src/sample.cpp)
+target_include_directories(ss256_core PUBLIC src)
+
+if(WIN32)
+    enable_language(RC)
+    add_library(ss256_windows STATIC src/win32/input.cpp)
+    target_compile_definitions(ss256_windows PUBLIC UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX
+        WINVER=0x0A00 _WIN32_WINNT=0x0A00)
+    target_link_libraries(ss256_windows PUBLIC ss256_core)
+
+    add_executable(SS256 WIN32 src/win32/main.cpp src/win32/paint.cpp res/app.rc)
+    set_property(SOURCE res/app.rc APPEND PROPERTY OBJECT_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/res/app.manifest"
+        "${CMAKE_CURRENT_SOURCE_DIR}/res/ss256.ico"
+        "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
+        "${CMAKE_CURRENT_SOURCE_DIR}/COPYING")
+    target_include_directories(SS256 PRIVATE res)
+    target_link_libraries(SS256 PRIVATE ss256_windows comdlg32 shell32 gdi32 gdiplus dwmapi user32 comctl32)
+    if(MSVC)
+        target_link_options(SS256 PRIVATE /MANIFEST:NO)
+    endif()
+    if(MINGW)
+        target_link_options(SS256 PRIVATE -municode "$<$<CONFIG:Release>:-s>")
+    endif()
+    install(TARGETS SS256 RUNTIME DESTINATION .)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(core_tests tests/core_tests.cpp)
+    target_link_libraries(core_tests PRIVATE ss256_core)
+    add_test(NAME core COMMAND core_tests)
+    add_executable(checkpoint_tests tests/checkpoint_tests.cpp)
+    target_link_libraries(checkpoint_tests PRIVATE ss256_core)
+    add_test(NAME checkpoints COMMAND checkpoint_tests)
+    add_executable(sample_tests tests/sample_tests.cpp)
+    target_link_libraries(sample_tests PRIVATE ss256_core)
+    add_test(NAME samples COMMAND sample_tests)
+    if(WIN32)
+        add_executable(input_tests tests/input_tests.cpp)
+        target_link_libraries(input_tests PRIVATE ss256_windows)
+        add_test(NAME windows_input COMMAND input_tests)
+    endif()
+endif()

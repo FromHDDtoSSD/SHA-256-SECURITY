@@ -1,0 +1,16 @@
+/build*/
+/out/
+/.vs/
+/.cache/
+CMakeUserPresets.json
+*.user
+*.suo
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.log
+*.zip
+Thumbs.db
+.DS_Store

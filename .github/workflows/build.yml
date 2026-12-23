@@ -1,0 +1,44 @@
+name: Build and test SS256
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Visual Studio 2022
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test the hash and Windows input handling
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Collect the standalone executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: SS256-windows-x64
+          path: build/Release/SS256.exe
+          if-no-files-found: error
+  vs2022:
+    runs-on: windows-2022
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+        with:
+          vs-version: '[17.0,18.0)'
+      - name: Build SS256.sln
+        shell: cmd
+        run: msbuild SS256.sln /m /p:Configuration=${{ matrix.configuration }} /p:Platform=x64
+      - name: Run all four tests
+        shell: cmd
+        run: vs2022\run-tests.cmd ${{ matrix.configuration }}
+  portable-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure
