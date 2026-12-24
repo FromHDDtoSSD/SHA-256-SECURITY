@@ -148,6 +148,35 @@ unsigned __stdcall Job::run(void* data)
     return 0;
 }
 
+unsigned __stdcall Job::run2(void* data)
+{
+    auto& job = *static_cast<Job*>(data);
+    if (!job.sample) {
+        job.error = ss256::hashFile(job.path.c_str(), job.progress, job.result, job.mode);
+        return 0;
+    }
+    job.progress.total = job.sample->size;
+    try {
+        const auto update = [&](const ss256::SampleStats& current) {
+            std::lock_guard<std::mutex> guard(job.statsMutex);
+            job.latest = current;
+            job.progress.done = current.size;
+            return !job.progress.cancel.load();
+            };
+        switch (ss256::generate2(*job.sample, job.mode, job.result, update)) {
+        case ss256::SampleResult::Success: job.error = ERROR_SUCCESS; break;
+        case ss256::SampleResult::InvalidInput: job.error = ERROR_INVALID_DATA; break;
+        case ss256::SampleResult::NoMemory: job.error = ERROR_NOT_ENOUGH_MEMORY; break;
+        case ss256::SampleResult::Cancelled: job.error = ERROR_CANCELLED; break;
+        case ss256::SampleResult::Mismatch: job.error = ss256::digestMismatch; break;
+        }
+    }
+    catch (const std::bad_alloc&) {
+        job.error = ERROR_NOT_ENOUGH_MEMORY;
+    }
+    return 0;
+}
+
 void App::create()
 {
     dpi = static_cast<int>(GetDpiForWindow(window));
@@ -255,7 +284,7 @@ void App::refresh()
     SetWindowTextW(controls[IntermediateRadio], tr(L"中間状態を利用した投入", L"Input using intermediate state"));
     CheckRadioButton(window, 100 + StandardRadio, 100 + IntermediateRadio,
                      100 + (intermediate() ? IntermediateRadio : StandardRadio));
-    SetWindowTextW(window, tr(L"SS256  -  SHA-256 検証ツール: SORA PQC/PAIQ Blockchain project", L"SS256  -  SHA-256 Hash Tool: SORA PQC/PAIQ Blockchain project"));
+    SetWindowTextW(window, tr(L"SS256  -  SHA-256 研究用解析ツール: SORA PQC/PAIQ Blockchain project", L"SS256  -  SHA-256 Research Analysis Tool: SORA PQC/PAIQ Blockchain project"));
     for (int i = 0; i < Count; ++i) {
         bool visible = i <= Info || isGeneratorTab(i) || isSiteLink(i) || !about;
         if (i == Editor) visible &= tab == TextTab;
@@ -352,7 +381,10 @@ void App::start()
         complete(ERROR_NOT_ENOUGH_MEMORY, {});
         return;
     }
-    job.thread = reinterpret_cast<HANDLE>(_beginthreadex(nullptr, 0, Job::run, &job, 0, nullptr));
+    if(tab == Generate2Tab)
+        job.thread = reinterpret_cast<HANDLE>(_beginthreadex(nullptr, 0, Job::run2, &job, 0, nullptr));
+    else
+        job.thread = reinterpret_cast<HANDLE>(_beginthreadex(nullptr, 0, Job::run, &job, 0, nullptr));
     if (!job.thread) {
         KillTimer(window, pollTimer);
         complete(ERROR_NOT_ENOUGH_MEMORY, {});

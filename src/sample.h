@@ -37,4 +37,6 @@ enum class SampleResult { Success, InvalidInput, NoMemory, Cancelled, Mismatch }
 using SampleProgress = std::function<bool(const SampleStats&)>;
 SampleResult generate(const SampleSpec& spec, InputMode mode, Digest& result,
                       const SampleProgress& progress = {});
+SampleResult generate2(const SampleSpec& spec, InputMode mode, Digest& result,
+                      const SampleProgress& progress = {});
 } // namespace ss256

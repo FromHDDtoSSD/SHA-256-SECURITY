@@ -143,4 +143,50 @@ SampleResult generate(const SampleSpec& spec, InputMode mode, Digest& result,
     if (progress && !progress(stats)) return SampleResult::Cancelled;
     return hash.finalize(result) ? SampleResult::Success : SampleResult::Mismatch;
 }
+
+SampleResult generate2(const SampleSpec& spec, InputMode mode, Digest& result,
+    const SampleProgress& progress)
+{
+    if (spec.size > maxSampleBytes ||
+        (spec.kind == SampleKind::Random ? spec.seed == 0 : spec.pattern.empty()))
+        return SampleResult::InvalidInput;
+
+    const bool normal = mode == InputMode::Normal;
+    const bool stream = !normal && spec.storage == SampleStorage::StreamIntermediate;
+    std::unique_ptr<unsigned char[]> memory;
+    if (!stream && spec.size) {
+        if (spec.size > static_cast<uint64_t>(PTRDIFF_MAX)) return SampleResult::NoMemory;
+        memory.reset(new (std::nothrow) unsigned char[static_cast<size_t>(spec.size)]);
+        if (!memory) return SampleResult::NoMemory;
+    }
+
+    SampleStats stats;
+    ByteSource source(spec);
+    HashInput hash(mode);
+    if (progress && !progress(stats)) return SampleResult::Cancelled;
+    // This interval controls progress reporting and cancellation only.
+    constexpr size_t progressInterval = 256 * 1024;
+    while (stats.size < spec.size) {
+        const auto count = static_cast<size_t>(std::min<uint64_t>(progressInterval, spec.size - stats.size));
+        auto* data = stream ? nullptr : memory.get() + static_cast<size_t>(stats.size);
+        for (size_t i = 0; i < count; ++i) {
+            const auto b = source.next();
+            // Generate 2 streams each byte immediately, including to the
+            // independent reference in HashInput. There is no staging buffer.
+            if (stream) hash.write(&b, 1);
+            else data[i] = b;
+            ++stats.counts[b];
+            if (stats.size + i < stats.first.size())
+                stats.first[static_cast<size_t>(stats.size) + i] = b;
+        }
+        // The original Generate tab keeps its full-buffer behavior.
+        if (!normal && !stream) hash.write(data, count);
+        stats.size += count;
+        if (progress && !progress(stats)) return SampleResult::Cancelled;
+    }
+    // Exactly one application-level Write for the complete normal input.
+    if (normal) hash.write(memory.get(), static_cast<size_t>(spec.size));
+    if (progress && !progress(stats)) return SampleResult::Cancelled;
+    return hash.finalize(result) ? SampleResult::Success : SampleResult::Mismatch;
+}
 } // namespace ss256

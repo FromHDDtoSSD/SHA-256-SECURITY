@@ -415,8 +415,8 @@ void App::paint(HDC target) const
     const int w = width, h = height;
     DrawIconEx(buffer.dc, px(20), px(16), logo, px(48), px(48), 0, nullptr, DI_NORMAL);
     p.text(80, 12, 93, 31, L"SS256", Title, c.fg);
-    p.text(168, 16, 94, 27, L"Ver 0.7.0", Small, c.accent);
-    p.text(81, 41, 178, 24, tr(L"SHA-256 検証ツール", L"SHA-256 Hash Tool"), Normal, c.muted);
+    p.text(168, 16, 94, 27, L"Ver 0.8.0", Small, c.accent);
+    p.text(81, 41, 178, 24, tr(L"SHA-256 研究用解析ツール", L"SHA-256 Research Analysis Tool"), Normal, c.muted);
     p.box(20, 73, tabStripWidth(), 46, 10, c.segment);
 
     // The purpose remains visible on all input tabs and the Info screen.
@@ -573,8 +573,14 @@ void App::paint(HDC target) const
 
     // Result panel and the footer.
     p.box(20, h - 200, w - 40, 108, 13, c.panel, c.edge);
-    p.text(40, h - 194, 275, 35, tr(L"SHA-256 ハッシュ値", L"SHA-256 hash"), Bold, c.fg);
-    p.text(320, h - 194, w - 360, 35, tr(L"16 進数  /  64 桁", L"Hexadecimal  /  64 digits"), Small, c.muted, DT_RIGHT);
+    if(isImprintTab(tab))
+        p.text(40, h - 194, 275, 35, tr(L"SHA-256 刻印", L"SHA-256 Imprint"), Bold, c.fg);
+    else
+        p.text(40, h - 194, 275, 35, tr(L"SHA-256 ハッシュ値", L"SHA-256 hash"), Bold, c.fg);
+    if (isImprintTab(tab))
+        p.text(320, h - 194, w - 360, 35, tr(L"整数", L"Integer"), Small, c.muted, DT_RIGHT);
+    else
+        p.text(320, h - 194, w - 360, 35, tr(L"16 進数  /  64 桁", L"Hexadecimal  /  64 digits"), Small, c.muted, DT_RIGHT);
     p.box(39, h - 158, w - 78, 49, 8, c.field, GetFocus() == controls[Output] ? c.accent : c.edge);
     if (!success())
         p.text(53, h - 158, w - 108, 49, tr(L"計算結果がここに表示されます", L"Your hash will appear here"), Normal, c.faint);

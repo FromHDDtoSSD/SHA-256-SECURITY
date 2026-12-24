@@ -19,6 +19,7 @@ enum Control { TextTab, FileTab, Theme, Language, Info, Clear, Browse, Copy, Run
                GenerateTab, Length, RandomRadio, FillRadio, Seed, Pattern, Reseed,
                SourceNotices, IuecLink, SoraLink, Ss256Link, Generate2Tab, Count };
 inline bool isGeneratorTab(int i) { return i == GenerateTab || i == Generate2Tab; }
+inline bool isImprintTab(int i) { return i == Generate2Tab; }
 inline bool isSiteLink(int i) { return i >= IuecLink && i <= Ss256Link; }
 inline bool isRadio(int i)
 {
@@ -48,6 +49,7 @@ struct Job {
     DWORD error = ERROR_SUCCESS;
     HANDLE thread = nullptr;
     static unsigned __stdcall run(void* data);
+    static unsigned __stdcall run2(void* data);
 };
 
 struct App {
@@ -72,6 +74,7 @@ struct App {
     const wchar_t* tr(const wchar_t* ja, const wchar_t* en) const { return japanese ? ja : en; }
     int px(int x) const { return MulDiv(x, dpi, 96); }
     bool generated() const { return isGeneratorTab(tab); }
+    bool imprinted() const { return isImprintTab(tab); }
     bool compactTabs() const { return width < 924; }
     int inputTabWidth() const { return compactTabs() ? 69 : 94; }
     int generateTabWidth() const { return compactTabs() ? 88 : 94; }
