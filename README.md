@@ -1,4 +1,4 @@
-# SS256 v0.5.0
+# SS256 v0.6.0
 
 [English](README.en.md) · Windows x64 · C++17 · Win32 API · MIT · [Visual Studio 2022 で開く](#visual-studio-2022-で開く)
 

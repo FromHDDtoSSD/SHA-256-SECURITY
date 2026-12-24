@@ -17,12 +17,12 @@ BEGIN
   BEGIN
    VALUE "CompanyName", "IUEC Co.,Ltd."
    VALUE "FileDescription", "SS256 - SHA-256"
-   VALUE "FileVersion", "0.5.0"
+   VALUE "FileVersion", "0.6.0"
    VALUE "InternalName", "SS256"
    VALUE "LegalCopyright", "2025 - 2027 SORA & SS256 _ IUEC Co.,Ltd."
    VALUE "OriginalFilename", "SS256.exe"
    VALUE "ProductName", "SS256"
-   VALUE "ProductVersion", "0.5.0"
+   VALUE "ProductVersion", "0.6.0"
   END
  END
  BLOCK "VarFileInfo"

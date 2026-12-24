@@ -75,7 +75,7 @@ struct App {
     bool compactTabs() const { return width < 924; }
     int inputTabWidth() const { return compactTabs() ? 69 : 94; }
     int generateTabWidth() const { return compactTabs() ? 88 : 94; }
-    int generate2TabWidth() const { return compactTabs() ? 100 : 104; }
+    int generate2TabWidth() const { return compactTabs() ? 220 : 224; }
     int tabStripWidth() const { return 6 + 2 * inputTabWidth() + generateTabWidth() + generate2TabWidth(); }
     bool compactFile() const { return height < 650; }
     bool busy() const { return job.thread != nullptr; }

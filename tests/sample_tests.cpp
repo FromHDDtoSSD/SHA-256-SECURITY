@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+#pragma warning(disable: 4244)
+
 #include "sample.h"
 
 #include <algorithm>

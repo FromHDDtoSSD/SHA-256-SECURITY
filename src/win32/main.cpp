@@ -244,7 +244,7 @@ void App::refresh()
     };
     for (int i = 0; i < Editor; ++i) SetWindowTextW(controls[i], captions[i]);
     SetWindowTextW(controls[GenerateTab], tr(L"生成", L"Generate"));
-    SetWindowTextW(controls[Generate2Tab], tr(L"生成2", L"Generate 2"));
+    SetWindowTextW(controls[Generate2Tab], tr(L"SHA-256に浮かぶ刻印 検出", L"SHA-256 Imprint detector"));
     SetWindowTextW(controls[RandomRadio], tr(L"乱数", L"Random"));
     SetWindowTextW(controls[FillRadio], tr(L"指定値", L"Fill pattern"));
     SetWindowTextW(controls[Reseed], tr(L"新シード", L"New seed"));
@@ -255,7 +255,7 @@ void App::refresh()
     SetWindowTextW(controls[IntermediateRadio], tr(L"中間状態を利用した投入", L"Input using intermediate state"));
     CheckRadioButton(window, 100 + StandardRadio, 100 + IntermediateRadio,
                      100 + (intermediate() ? IntermediateRadio : StandardRadio));
-    SetWindowTextW(window, tr(L"SS256  -  SHA-256 検証ツール", L"SS256  -  SHA-256 Hash Tool"));
+    SetWindowTextW(window, tr(L"SS256  -  SHA-256 検証ツール: SORA PQC/PAIQ Blockchain project", L"SS256  -  SHA-256 Hash Tool: SORA PQC/PAIQ Blockchain project"));
     for (int i = 0; i < Count; ++i) {
         bool visible = i <= Info || isGeneratorTab(i) || isSiteLink(i) || !about;
         if (i == Editor) visible &= tab == TextTab;

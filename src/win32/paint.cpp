@@ -79,7 +79,7 @@ struct Painter {
         const float inset = line == CLR_INVALID ? 0.5f : (stroke + 1) * 0.5f;
         const float left = px(x) + inset, top = px(y) + inset;
         const float right = px(x + w) - inset, bottom = px(y + h) - inset;
-        const float d = std::min<float>(px(radius * 2), std::min(right - left, bottom - top));
+        const float d = std::min<float>((float)px(radius * 2), std::min(right - left, bottom - top));
         GraphicsPath path;
         if (d > 0) {
             path.AddArc(left, top, d, d, 180, 90);
@@ -415,7 +415,7 @@ void App::paint(HDC target) const
     const int w = width, h = height;
     DrawIconEx(buffer.dc, px(20), px(16), logo, px(48), px(48), 0, nullptr, DI_NORMAL);
     p.text(80, 12, 93, 31, L"SS256", Title, c.fg);
-    p.text(168, 16, 94, 27, L"Ver 0.5.0", Small, c.accent);
+    p.text(168, 16, 94, 27, L"Ver 0.6.0", Small, c.accent);
     p.text(81, 41, 178, 24, tr(L"SHA-256 検証ツール", L"SHA-256 Hash Tool"), Normal, c.muted);
     p.box(20, 73, tabStripWidth(), 46, 10, c.segment);
 
@@ -586,7 +586,7 @@ void App::paint(HDC target) const
     std::wstring line = copyError ? tr(L"コピーに失敗しました", L"Could not copy hash") :
         copied ? tr(L"クリップボードにコピーしました", L"Hash copied to clipboard") :
         busy() || success() ? byteCount(done) + L"  /  " + byteCount(total) :
-        tab == Generate2Tab ? tr(L"生成2", L"Generate 2") :
+        tab == Generate2Tab ? tr(L"刻印検出", L"Imprint detector") :
         generated() ? tr(L"生成モード", L"Generator") : file ? tr(L"ファイルモード", L"File mode") : tr(L"文字列モード", L"Text mode");
     p.text(42, h - 79, bar - 100, 28, line, Normal, c.fg);
     p.text(bar - 60, h - 79, 82, 28, std::to_wstring(percent) + L"%", Normal, c.muted, DT_RIGHT);
