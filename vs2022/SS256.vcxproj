@@ -83,8 +83,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\res\app.manifest" />
+    <None Include="..\README.jp.md" />
     <None Include="..\README.md" />
-    <None Include="..\README.en.md" />
     <None Include="..\LICENSE" />
     <None Include="..\COPYING" />
     <None Include="..\THIRD_PARTY.md" />

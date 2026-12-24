@@ -415,7 +415,7 @@ void App::paint(HDC target) const
     const int w = width, h = height;
     DrawIconEx(buffer.dc, px(20), px(16), logo, px(48), px(48), 0, nullptr, DI_NORMAL);
     p.text(80, 12, 93, 31, L"SS256", Title, c.fg);
-    p.text(168, 16, 94, 27, L"Ver 0.6.0", Small, c.accent);
+    p.text(168, 16, 94, 27, L"Ver 0.7.0", Small, c.accent);
     p.text(81, 41, 178, 24, tr(L"SHA-256 検証ツール", L"SHA-256 Hash Tool"), Normal, c.muted);
     p.box(20, 73, tabStripWidth(), 46, 10, c.segment);
 
@@ -460,11 +460,11 @@ void App::paint(HDC target) const
                           L"Choose the byte count and source, then select Generate.");
             if (tab == Generate2Tab)
                 headline = intermediate()
-                    ? tr(L"1 バイト生成するたびに、その場でハッシュ計算を進めます。",
-                         L"Each byte is hashed as soon as it is generated.")
-                    : tr(L"全データをメモリに生成し、一度にハッシュ関数へ渡します。",
-                         L"The entire sample is generated in memory and hashed in one call.");
-            detail = random ? tr(L"同じシードで同じ乱数列を再現できます。", L"Use the same seed to reproduce the same sample.")
+                    ? tr(L"指定されたエントロピーに対して、その要素数を調査します。",
+                         L"Determines the number of elements for the specified entropy.")
+                    : tr(L"指定されたエントロピーに対して、その要素数を調査します。",
+                         L"Determines the number of elements for the specified entropy.");
+            detail = random ? tr(L"刻印に到達するには、入力エントロピーを最小値の0にしてください。", L"To reach the imprint, set the input entropy to its minimum value of 0.")
                             : tr(L"例：00 FF を指定すると 00 と FF を交互に生成します。", L"Enter 00 FF to alternate between those two bytes.");
         } else if (file) {
             headline = job.path.empty()
