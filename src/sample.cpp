@@ -144,8 +144,15 @@ SampleResult generate(const SampleSpec& spec, InputMode mode, Digest& result,
     return hash.finalize(result) ? SampleResult::Success : SampleResult::Mismatch;
 }
 
+// SHA-256 Imprint
+namespace {
+
+
+
+} // namespace
+
 SampleResult generate2(const SampleSpec& spec, InputMode mode, Digest& result,
-    const SampleProgress& progress)
+                       const SampleProgress& progress)
 {
     if (spec.size > maxSampleBytes ||
         (spec.kind == SampleKind::Random ? spec.seed == 0 : spec.pattern.empty()))
@@ -166,19 +173,16 @@ SampleResult generate2(const SampleSpec& spec, InputMode mode, Digest& result,
     if (progress && !progress(stats)) return SampleResult::Cancelled;
     // This interval controls progress reporting and cancellation only.
     constexpr size_t progressInterval = 256 * 1024;
-    while (stats.size < spec.size) {
-        const auto count = static_cast<size_t>(std::min<uint64_t>(progressInterval, spec.size - stats.size));
+    const uint64_t count = spec.pattern.size();
+    for (uint64_t i = 0; i < spec.size; i += count) {
         auto* data = stream ? nullptr : memory.get() + static_cast<size_t>(stats.size);
-        for (size_t i = 0; i < count; ++i) {
-            const auto b = source.next();
-            // Generate 2 streams each byte immediately, including to the
-            // independent reference in HashInput. There is no staging buffer.
-            if (stream) hash.write(&b, 1);
-            else data[i] = b;
-            ++stats.counts[b];
-            if (stats.size + i < stats.first.size())
-                stats.first[static_cast<size_t>(stats.size) + i] = b;
-        }
+        const auto b = source.next();
+        if (stream) hash.write(&b, 1);
+        else data[i] = b;
+        ++stats.counts[b];
+        if (stats.size + i < stats.first.size())
+            stats.first[static_cast<size_t>(stats.size) + i] = b;
+
         // The original Generate tab keeps its full-buffer behavior.
         if (!normal && !stream) hash.write(data, count);
         stats.size += count;
