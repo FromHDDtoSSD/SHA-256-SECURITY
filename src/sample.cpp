@@ -145,9 +145,33 @@ SampleResult generate(const SampleSpec& spec, InputMode mode, Digest& result,
 }
 
 // SHA-256 Imprint
+struct result {
+    uint8_t hash[32];
+};
+std::vector<result> vhash;
+
 namespace {
 
+    bool checkhash(const uint8_t *a, const uint8_t *b, size_t size) {
+        return std::memcmp(a, b, size) == 0; 
+    }
 
+    bool checkvhash(size_t size) {
+        if(vhash.size() < 2)
+            return false;
+
+        const size_t num = vhash.size();
+        for(int i=0;  i < num; ++i) {
+            for(int k = i+1; k < num; ++k) {
+                if(k == num)
+                    break;
+                if(checkhash(vhash[i].hash, vhash[k].hash, size))
+                    return true;
+            }
+        }
+
+        return false;
+    }
 
 } // namespace
 
@@ -172,7 +196,7 @@ SampleResult generate2(const SampleSpec& spec, InputMode mode, Digest& result,
     HashInput hash(mode);
     if (progress && !progress(stats)) return SampleResult::Cancelled;
     // This interval controls progress reporting and cancellation only.
-    constexpr size_t progressInterval = 256 * 1024;
+    //constexpr size_t progressInterval = 256 * 1024;
     const uint64_t count = spec.pattern.size();
     for (uint64_t i = 0; i < spec.size; i += count) {
         auto* data = stream ? nullptr : memory.get() + static_cast<size_t>(stats.size);
