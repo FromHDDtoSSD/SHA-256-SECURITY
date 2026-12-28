@@ -148,15 +148,31 @@ SampleResult generate(const SampleSpec& spec, InputMode mode, Digest& result,
 struct result {
     uint8_t hash[32];
 };
-std::vector<result> vhash;
 
-namespace {
+class sha256_im {
+private:
+    sha256_im() { vhash.reserve(300000); };
+    std::vector<result> vhash;
 
-    bool checkhash(const uint8_t *a, const uint8_t *b, size_t size) {
-        return std::memcmp(a, b, size) == 0; 
+public:
+    static sha256_im &getinstance() {
+        static sha256_im obj;
+        return obj;
     }
 
-    bool checkvhash(size_t size) {
+    void clear() {
+        vhash.clear();
+    }
+
+    void push(const result &r) {
+        vhash.emplace_back(r);
+    }
+
+    bool check(size_t size) {
+        auto checkhash = [](const uint8_t * a, const uint8_t * b, size_t size) {
+            return std::memcmp(a, b, size) == 0;
+        };
+
         if(vhash.size() < 2)
             return false;
 
@@ -172,8 +188,7 @@ namespace {
 
         return false;
     }
-
-} // namespace
+};
 
 SampleResult generate2(const SampleSpec& spec, InputMode mode, Digest& result,
                        const SampleProgress& progress)
@@ -196,7 +211,6 @@ SampleResult generate2(const SampleSpec& spec, InputMode mode, Digest& result,
     HashInput hash(mode);
     if (progress && !progress(stats)) return SampleResult::Cancelled;
     // This interval controls progress reporting and cancellation only.
-    //constexpr size_t progressInterval = 256 * 1024;
     const uint64_t count = spec.pattern.size();
     for (uint64_t i = 0; i < spec.size; i += count) {
         auto* data = stream ? nullptr : memory.get() + static_cast<size_t>(stats.size);
